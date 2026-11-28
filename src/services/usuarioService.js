@@ -107,6 +107,18 @@ export function listarUsuarios(token) {
     return solicitarApi('GET', '/usuarios', { token })
 }
 
+export function obtenerUsuario(id, token) {
+    return solicitarApi('GET', '/usuarios/' + id, { token })
+}
+
+export function crearUsuario(datos, token) {
+    return solicitarApi('POST', '/usuarios', { data: datos, token })
+}
+
+export function activarUsuario(id, token) {
+    return solicitarApi('PUT', '/usuarios/' + id + '/activar', { token })
+}
+
 export function modificarUsuario(id, datos, token) {
     return solicitarApi('PUT', '/usuarios/' + id, { data: datos, token })
 }
