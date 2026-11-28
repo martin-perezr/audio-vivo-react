@@ -16,12 +16,22 @@ import AdminProductos from './pages/admin/AdminProductos'
 import AdminComprobante from './pages/admin/AdminComprobante'
 import AdminHistorial from './pages/admin/AdminHistorial'
 import AdminCriticos from './pages/admin/AdminCriticos'
-import { obtenerSesion } from './services/usuarioService'
+import { useEffect, useState } from 'react'
+import { revalidarSesion } from './services/usuarioService'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 
 function RutaAdmin() {
-  const sesion = obtenerSesion()
+  const [sesion, setSesion] = useState(undefined)
 
+  useEffect(() => {
+    let vigente = true
+    revalidarSesion().then((resultado) => {
+      if (vigente) setSesion(resultado)
+    })
+    return () => { vigente = false }
+  }, [])
+
+  if (sesion === undefined) return <p role="status" className="p-4">Verificando sesión…</p>
   if (!sesion) return <Navigate to="/login" replace />
   if (sesion.rol !== 'admin') return <Navigate to="/" replace />
 

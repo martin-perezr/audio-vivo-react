@@ -1,10 +1,11 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { enviarAuth } from './authApi'
-import { cerrarSesion, iniciarSesion, obtenerSesion, registrarUsuario } from './usuarioService'
+import { enviarAuth, solicitarApi } from './authApi'
+import { cerrarSesion, iniciarSesion, obtenerSesion, registrarUsuario, revalidarSesion } from './usuarioService'
 
-vi.mock('./authApi', () => ({ enviarAuth: vi.fn() }))
+vi.mock('./authApi', () => ({ enviarAuth: vi.fn(), solicitarApi: vi.fn() }))
 
 beforeEach(() => {
+  cerrarSesion()
   localStorage.clear()
   sessionStorage.clear()
   vi.resetAllMocks()
@@ -88,4 +89,51 @@ it('avisa cuando el correo del registro ya existe', async () => {
   await expect(registrarUsuario({
     nombre: 'Ana', correo: 'ana@correo.cl', password: 'clave-de-prueba',
   })).resolves.toEqual({ ok: false, error: 'Ese correo ya está registrado.' })
+})
+
+function guardarSesion(datos = {}) {
+  const sesion = { id: 7, nombre: 'Ana', correo: 'ana@correo.cl', rol: 'admin', token: 'jwt-de-prueba', venceEn: Date.now() + 60000, ...datos }
+  sessionStorage.setItem('sesion', JSON.stringify(sesion))
+  return sesion
+}
+
+it('revalida la sesión con el backend y actualiza nombre y rol', async () => {
+  guardarSesion()
+  solicitarApi.mockResolvedValue({ status: 200, data: { id: 7, nombre: 'Ana María', correo: 'ana@correo.cl', rol: 'CLIENTE' } })
+
+  const sesion = await revalidarSesion()
+
+  expect(solicitarApi).toHaveBeenCalledWith('GET', '/auth/sesion', { token: 'jwt-de-prueba' })
+  expect(sesion).toMatchObject({ nombre: 'Ana María', rol: 'cliente', token: 'jwt-de-prueba' })
+  expect(obtenerSesion()).toEqual(sesion)
+})
+
+it('cierra la sesión si el backend ya no la reconoce', async () => {
+  guardarSesion()
+  solicitarApi.mockResolvedValue({ status: 401 })
+
+  await expect(revalidarSesion()).resolves.toBeNull()
+  expect(sessionStorage.getItem('sesion')).toBeNull()
+})
+
+it('consulta al backend una sola vez por carga de página', async () => {
+  guardarSesion()
+  solicitarApi.mockResolvedValue({ status: 200, data: { id: 7, nombre: 'Ana', correo: 'ana@correo.cl', rol: 'ADMIN' } })
+
+  await revalidarSesion()
+  await revalidarSesion()
+
+  expect(solicitarApi).toHaveBeenCalledTimes(1)
+})
+
+it('conserva la sesión si no hay conexión con el servidor', async () => {
+  const guardada = guardarSesion()
+  solicitarApi.mockRejectedValue(new Error('No pudimos conectar con el servidor.'))
+
+  await expect(revalidarSesion()).resolves.toEqual(guardada)
+})
+
+it('no consulta al backend si no hay sesión guardada', async () => {
+  await expect(revalidarSesion()).resolves.toBeNull()
+  expect(solicitarApi).not.toHaveBeenCalled()
 })

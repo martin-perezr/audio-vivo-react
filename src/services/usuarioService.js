@@ -1,7 +1,7 @@
 import { enviarAuth, solicitarApi } from './authApi'
 
 const CLAVE_SESION = 'sesion'
-
+let revalidacion = null
 export async function registrarUsuario({ nombre, correo, password }) {
     const respuesta = await enviarAuth('register', {
         nombre: nombre.trim(),
@@ -44,11 +44,11 @@ export async function iniciarSesion(correo, password) {
         venceEn: Date.now() + datos.expiraEnSegundos * 1000,
     }
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion))
+    revalidacion = Promise.resolve(sesion)
     return sesion
 }
 
 export function obtenerSesion() {
-    // El demo anterior persistía usuarios y sesión en el navegador.
     localStorage.removeItem('usuarios')
     localStorage.removeItem(CLAVE_SESION)
 
@@ -68,7 +68,39 @@ export function obtenerSesion() {
 }
 
 export function cerrarSesion() {
+    revalidacion = null
     sessionStorage.removeItem(CLAVE_SESION)
+}
+
+
+export function revalidarSesion() {
+    revalidacion ??= consultarSesion()
+    return revalidacion
+}
+
+async function consultarSesion() {
+    const sesion = obtenerSesion()
+    if (!sesion) return null
+
+    let respuesta
+    try {
+        respuesta = await solicitarApi('GET', '/auth/sesion', { token: sesion.token })
+    } catch {
+        return sesion
+    }
+
+    if (respuesta.status === 401 || respuesta.status === 403) {
+        cerrarSesion()
+        return null
+    }
+    const datos = respuesta.data
+    if (respuesta.status !== 200 || typeof datos?.rol !== 'string' || typeof datos?.nombre !== 'string') {
+        return sesion
+    }
+
+    const actualizada = { ...sesion, nombre: datos.nombre, correo: datos.correo, rol: datos.rol.toLowerCase() }
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(actualizada))
+    return actualizada
 }
 
 export function listarUsuarios(token) {
