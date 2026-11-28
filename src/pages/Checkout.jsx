@@ -41,18 +41,6 @@ export default function Checkout() {
     )
   }
 
-  if (!sesion) {
-    return (
-      <PlantillaPublica>
-        <div className="text-center my-5">
-          <h1 className="h2">Inicia sesión para terminar tu compra</h1>
-          <p>Tu carrito se mantiene guardado.</p>
-          <Boton onClick={() => navigate('/login')}>Iniciar sesión</Boton>
-        </div>
-      </PlantillaPublica>
-    )
-  }
-
   return (
     <PlantillaPublica>
       <h1 className="h2 mb-4">Confirmar compra</h1>
