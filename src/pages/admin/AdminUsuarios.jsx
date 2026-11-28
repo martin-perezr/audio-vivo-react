@@ -49,14 +49,16 @@ export default function AdminUsuarios() {
       .finally(() => setOcupado(false))
   }, [cargarUsuarios])
 
-  async function guardarCambio(operacion) {
+  // `cambio` describe cómo queda el usuario tras la operación; se aplica al estado
+  // apenas el backend confirma con 204, sin volver a pedir la lista.
+  async function guardarCambio(id, operacion, cambio) {
     setError('')
     setOcupado(true)
     try {
       const respuesta = await operacion()
       if (comprobar(respuesta, 204)) {
         setEdicion(null)
-        await cargarUsuarios()
+        setUsuarios((actuales) => actuales.map((u) => (u.id === id ? { ...u, ...cambio } : u)))
       }
     } catch (error) {
       setError(error.message)
@@ -68,12 +70,13 @@ export default function AdminUsuarios() {
   function guardar(evento) {
     evento.preventDefault()
     const datos = { nombre: edicion.nombre.trim(), correo: edicion.correo.trim() }
-    guardarCambio(() => modificarUsuario(edicion.id, datos, token))
+    guardarCambio(edicion.id, () => modificarUsuario(edicion.id, datos, token),
+      { ...datos, correo: datos.correo.toLowerCase() })
   }
 
   function desactivar(usuario) {
     if (window.confirm(`¿Desactivar a ${usuario.nombre}?`)) {
-      guardarCambio(() => desactivarUsuario(usuario.id, token))
+      guardarCambio(usuario.id, () => desactivarUsuario(usuario.id, token), { activo: false })
     }
   }
 
