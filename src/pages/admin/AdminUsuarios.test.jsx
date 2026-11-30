@@ -38,7 +38,8 @@ it('marca al usuario como inactivo al desactivarlo, sin recargar la lista', asyn
   await userEvent.click(within(fila).getByRole('button', { name: 'Desactivar' }))
 
   expect(await within(fila).findByText('Inactivo')).toBeInTheDocument()
-  expect(within(fila).getByRole('button', { name: 'Desactivar' })).toBeDisabled()
+  expect(within(fila).getByRole('button', { name: 'Activar' })).toBeEnabled()
+  expect(within(fila).queryByRole('button', { name: 'Desactivar' })).not.toBeInTheDocument()
   expect(desactivarUsuario).toHaveBeenCalledWith(2, 'jwt-de-prueba')
   expect(listarUsuarios).toHaveBeenCalledTimes(1)
 })
