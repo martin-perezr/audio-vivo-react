@@ -1,12 +1,16 @@
 # Sonido Vivo · audio-vivo-team
 
-Tienda online de instrumentos y equipos musicales de **Sonido Vivo** (Viña del Mar, Región de Valparaíso), hecha en React para la Evaluación Parcial 2 de **DSY1104 Desarrollo Fullstack II** (Duoc UC, 2026). Caso: Forma B.
+Tienda online de instrumentos y equipos musicales de **Sonido Vivo** (Viña del Mar, Región de Valparaíso), hecha en React para **DSY1104 Desarrollo Fullstack II** (Duoc UC, 2026). Caso: Forma B.
 
-Es el sitio del Parcial 1 pasado a React, ordenado con Atomic Design y con Bootstrap para el diseño responsivo. Los datos son simulados: se cargan desde `src/data` y se guardan en el navegador con `localStorage`. El backend con Spring Boot y la base de datos corresponden al Parcial 3.
+Es el sitio del Parcial 1 pasado a React, ordenado con Atomic Design y con Bootstrap para el diseño responsivo. En el Parcial 3 se conectó con una API REST en Spring Boot, desplegada en AWS EC2 con MySQL en RDS:
+
+- **Desde la API (MySQL):** registro, inicio de sesión con JWT y administración de usuarios.
+- **Todavía en el navegador (`localStorage`):** catálogo, carrito, pedidos y mensajes de contacto. Se migrarán a la API a medida que estén sus endpoints.
+- La sesión (con el token) se guarda en `sessionStorage` y dura 60 minutos.
 
 ## Integrantes
 
-- Santiago Aburto (san.aburto@duocuc.cl)
+- Santiago Matheo (san.matheoa@duocuc.cl)
 - Vicente Aninao (vi.aninao@duocuc.cl)
 - Martín Pérez (mart.perezr@duocuc.cl)
 
@@ -39,17 +43,26 @@ Es el sitio del Parcial 1 pasado a React, ordenado con Atomic Design y con Boots
 | Pruebas unitarias | Vitest 5, Testing Library (react, jest-dom y user-event) y jsdom |
 | Cobertura | @vitest/coverage-v8 |
 | Revisión de código | oxlint |
+| Comunicación con la API | Axios |
 
 ## Cómo instalar y ejecutar
 
-Se necesitan Node.js y npm.
+Se necesitan Node.js y npm, y el [backend](https://github.com/krinfyw/backend-fullstack-moviles) en ejecución.
 
-```bash
-npm install
-npm run dev
-```
+1. Crear el archivo `.env.local` en la raíz del proyecto con la dirección de la EC2 de la API:
 
-Vite muestra en la terminal la dirección local para abrir la tienda (por defecto, `http://localhost:5173`).
+   ```
+   VITE_API_URL=http://<IP-PUBLICA-EC2>:8080
+   ```
+
+2. Instalar y ejecutar:
+
+   ```bash
+   npm install
+   npm run dev -- --host 0.0.0.0
+   ```
+
+Vite muestra la dirección para abrir la tienda (puerto 5173). El backend debe aceptar ese origen en `app.cors.origen`.
 
 ## Cómo probar
 
@@ -61,8 +74,6 @@ Vite muestra en la terminal la dirección local para abrir la tienda (por defect
 
 Cada archivo de prueba está junto al archivo que prueba y tiene el mismo nombre más `.test` (por ejemplo, `Carrito.jsx` y `Carrito.test.jsx`). La configuración está en el bloque `test` de `vite.config.js` y en `src/setupTests.js`.
 
-**Una prueba falla a propósito**, a pedido del profesor, para mostrar cómo se lee un error de Vitest (`Expected` / `Received`): `src/components/organisms/FormularioRegistro/FormularioRegistro.test.jsx`. Por eso `npm run test:run` termina con 1 prueba en rojo.
-
 Cuando hay una prueba en rojo, Vitest no imprime el reporte de cobertura. Para verlo igual:
 
 ```bash
@@ -71,12 +82,18 @@ npm run test:cov -- --coverage.reportOnFailure
 
 ## Usuarios de prueba
 
-Vienen en `src/data/usuarios.json`. Son datos simulados para probar la tienda, no cuentas reales.
+Las cuentas están en la base de datos del backend. Para probar, crea una cuenta en `/registro` (queda con rol Cliente).
 
-| Rol | Correo | Contraseña |
-| --- | --- | --- |
-| Administrador | admin@sonidovivo.cl | admin-sonido-2026 |
-| Cliente | cliente@correo.cl | cliente-prueba-2026 |
+Para tener un administrador, cambia el rol de esa cuenta en MySQL:
+
+```sql
+UPDATE usuario_aplicacion ua
+JOIN usuario u ON u.id = ua.usuario_id
+SET ua.rol = 'ADMIN'
+WHERE u.correo = 'correo-de-la-cuenta' AND ua.aplicacion = 'SONIDO_VIVO';
+```
+
+Luego hay que volver a iniciar sesión para que el token traiga el nuevo rol
 
 Si un cambio en los archivos de `src/data` no aparece en la tienda, hay que borrar el `localStorage` del navegador (F12 → Aplicación → Almacenamiento local → Borrar), porque los datos se guardan ahí la primera vez.
 
@@ -98,11 +115,12 @@ Si un cambio en los archivos de `src/data` no aparece en la tienda, hay que borr
 | `/admin/criticos` | Stock crítico |
 | `/admin/historial` | Historial de pedidos por cliente |
 | `/admin/pedidos/:id` | Comprobante de un pedido |
+| `/admin/usuarios` | Administrar usuarios (listar, editar y desactivar) |
 | cualquier otra | Página no encontrada |
 
 ## Estructura del proyecto
 
-Los componentes siguen Atomic Design. Los datos y sus operaciones van fuera de `components`, en `services` (CRUD en JavaScript puro, sin React), `context` (estado compartido) y `utils` (reglas de negocio).
+Los componentes siguen Atomic Design. Los datos y sus operaciones van fuera de `components`, en `services` (llamadas a la API y datos locales), `context` (estado compartido) y `utils` (reglas de negocio).
 
 ```
 src/
@@ -116,9 +134,9 @@ src/
 │   └── templates/    PlantillaPublica, PlantillaAdmin
 ├── pages/            Inicio, Catalogo, DetalleProducto, Carrito, Checkout, ResultadoCompra,
 │   │                 MisPedidos, InicioSesion, Registro, Contacto, NoEncontrada
-│   └── admin/        AdminDashboard, AdminProductos, AdminCriticos, AdminHistorial, AdminComprobante
+│   └── admin/        AdminDashboard, AdminProductos, AdminCriticos, AdminHistorial, AdminComprobante, AdminUsuarios
 ├── context/          ProductosContext, CarritoContext
-├── services/         productoService, pedidoService, usuarioService, contactoService
+├── services/         authApi (Axios), usuarioService, productoService, pedidoService, contactoService
 ├── hooks/            useTituloPagina
 ├── utils/            Validaciones, carrito, checkout, formatoPrecio, historial, stock,
 │                     validacionesProducto
@@ -128,7 +146,7 @@ src/
 
 ## Cómo trabajamos en Git
 
-Cada integrante trabaja en su propia rama (`sem10/<nombre>-<tema>`) y la une a `main` con un Pull Request. Antes de abrir un PR se corren `npm run test:run` y `npm run build`.
+Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request. Antes de abrir un PR se corren `npm run test:run` y `npm run build`.
 
 ## Material complementario
 
