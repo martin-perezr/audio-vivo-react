@@ -3,11 +3,14 @@ import categorias from '../data/categorias.json'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica/PlantillaPublica'
 import { CarruselCategorias } from '../components/organisms/CarruselCategorias/CarruselCategorias'
 import { useTituloPagina } from '../hooks/useTituloPagina'
+import { useCategorias } from '../hooks/useCategorias'
 import './Inicio.css'
 
 export default function Inicio() {
   const navigate = useNavigate()
+  const { categorias, cargando, error } = useCategorias()
   useTituloPagina('Inicio')
+  
   return (
     <PlantillaPublica>
       <section className="seccion-video">
