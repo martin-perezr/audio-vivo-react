@@ -105,7 +105,10 @@ export default function Checkout() {
         </Alert>
 
         <div className="d-flex flex-wrap gap-2">
-          <Boton onClick={() => navigate('/mis-pedidos')}>
+          <Boton onClick={() => navigate(`/mis-pedidos/${pedidoCreado.id}`)}>
+            Ver comprobante
+          </Boton>
+          <Boton variante="filtro" onClick={() => navigate('/mis-pedidos')}>
             Ver mis pedidos
           </Boton>
 
