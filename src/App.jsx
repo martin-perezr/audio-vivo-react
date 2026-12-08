@@ -19,6 +19,7 @@ import AdminHistorial from './pages/admin/AdminHistorial'
 import AdminCriticos from './pages/admin/AdminCriticos'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 import { RutaProtegida } from './routes/RutaProtegida'
+import AdminCategorias from './pages/admin/AdminCategorias'
 
 // App conecta cada dirección (URL) con su página.
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/admin/historial" element={<AdminHistorial />} />
           <Route path="/admin/criticos" element={<AdminCriticos />} />
           <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+          <Route path="/admin/categorias" element={<AdminCategorias />} />
         </Route>
 
         <Route path="*" element={<NoEncontrada />} />
