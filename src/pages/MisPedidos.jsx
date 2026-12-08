@@ -4,6 +4,7 @@ import Alert from 'react-bootstrap/Alert'
 import Card from 'react-bootstrap/Card'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica/PlantillaPublica'
 import { EstadoPedido } from '../components/molecules/EstadoPedido/EstadoPedido'
+import { Boton } from '../components/atoms/Boton/Boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { obtenerSesion, cerrarSesion } from '../services/usuarioService'
 import { solicitarApi } from '../services/authApi'
@@ -103,12 +104,19 @@ export default function MisPedidos() {
             </div>
 
             <p className="mb-2">
-              {pedido.entrega === 'despacho'
-                ? `Despacho a ${pedido.direccion}, ${pedido.comuna}`
-                : 'Retiro en tienda'}
+              {pedido.entrega === 'despacho' ? 'Despacho a domicilio' : 'Retiro en tienda'}
+              {' · '}
+              {pedido.cantidadItems} {pedido.cantidadItems === 1 ? 'producto' : 'productos'}
             </p>
 
             <EstadoPedido estado={pedido.estado} />
+
+            <Boton
+              variante="filtro"
+              onClick={() => navigate(`/mis-pedidos/${pedido.id}`)}
+            >
+              Ver comprobante
+            </Boton>
           </Card.Body>
         </Card>
       ))}

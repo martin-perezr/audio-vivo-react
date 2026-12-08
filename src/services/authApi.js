@@ -25,6 +25,11 @@ export async function solicitarApi(method, url, { data, token } = {}) {
   }
 }
 
+export function mensajeDeError(respuesta, porDefecto) {
+  const detalle = respuesta?.data?.detail
+  return typeof detalle === 'string' && detalle.trim() ? detalle : porDefecto
+}
+
 export function enviarAuth(operacion, datos) {
   return solicitarApi('POST', '/auth/' + operacion, { data: datos })
 }
