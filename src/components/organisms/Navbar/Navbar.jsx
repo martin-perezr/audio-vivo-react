@@ -47,6 +47,11 @@ export function Navbar(props) {
                     Administración
                   </Nav.Link>
                 )}
+                {props.usuario.rol === 'vendedor' && (
+                  <Nav.Link href="/gestion/pedidos" onClick={ir('/gestion/pedidos')}>
+                    Gestión
+                  </Nav.Link>
+                )}
                 <Nav.Link href="/mis-pedidos" onClick={ir('/mis-pedidos')}>
                   Mis pedidos
                 </Nav.Link>

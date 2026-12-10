@@ -23,7 +23,9 @@ export default function InicioSesion() {
                 setError('Correo o contraseña incorrectos.')
                 return
             }
-            const inicio = sesion.rol === 'admin' ? '/admin' : '/'
+            const inicio = sesion.rol === 'admin'
+                ? '/admin'
+                : sesion.rol === 'vendedor' ? '/gestion/pedidos' : '/'
             navigate(typeof desde === 'string' ? desde : inicio, { replace: true })
         } catch (error) {
             setError(error.message)
