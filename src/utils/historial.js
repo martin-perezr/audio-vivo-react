@@ -5,7 +5,7 @@ export function clientesConPedidos(pedidos) {
   const vistos = new Map()
   pedidos.forEach((pedido) => {
     if (!vistos.has(pedido.correo)) {
-      vistos.set(pedido.correo, `${pedido.nombre} ${pedido.apellidos}`)
+      vistos.set(pedido.correo, pedido.cliente ?? `${pedido.nombre} ${pedido.apellidos}`)
     }
   })
   return [...vistos]

@@ -8,11 +8,11 @@ const productos = [
 ]
 
 describe('TablaProductos', () => {
-  it('avisa al padre qué producto eliminar', async () => {
+  it('avisa al padre qué producto desactivar', async () => {
     const onEliminar = vi.fn()
     render(<TablaProductos productos={productos} onEditar={() => {}} onEliminar={onEliminar} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Desactivar' }))
 
     expect(onEliminar).toHaveBeenCalledWith(productos[0])
   })

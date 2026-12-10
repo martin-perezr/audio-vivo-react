@@ -149,6 +149,7 @@ export default function GestionPedido() {
           </Card>
 
           <ComprobantePedido pedido={pedido} />
+          <div><Button variant="outline-secondary" onClick={() => window.print()}>Imprimir comprobante</Button></div>
         </div>
       )}
     </PlantillaAdmin>

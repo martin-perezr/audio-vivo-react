@@ -23,3 +23,10 @@ describe('resumenCliente', () => {
     expect(resumenCliente(deAna)).toEqual({ cantidad: 2, total: 7990 })
   })
 })
+
+it('obtiene el nombre del resumen administrativo de la API', () => {
+  expect(clientesConPedidos([
+    { correo: 'ana@example.com', cliente: 'Ana Rojas' },
+    { correo: 'ana@example.com', cliente: 'Ana Rojas' },
+  ])).toEqual([{ correo: 'ana@example.com', nombre: 'Ana Rojas' }])
+})

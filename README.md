@@ -4,8 +4,8 @@ Tienda online de instrumentos y equipos musicales de **Sonido Vivo** (Viña del 
 
 Es el sitio del Parcial 1 pasado a React, ordenado con Atomic Design y con Bootstrap para el diseño responsivo. En el Parcial 3 se conectó con una API REST en Spring Boot, desplegada en AWS EC2 con MySQL en RDS:
 
-- **Desde la API (MySQL):** registro, inicio de sesión con JWT y administración de usuarios.
-- **Todavía en el navegador (`localStorage`):** catálogo, carrito, pedidos y mensajes de contacto. Se migrarán a la API a medida que estén sus endpoints.
+- **Desde la API (MySQL):** registro, JWT, usuarios, catálogo y categorías, administración de productos, stock, compras, historial, comprobantes y seguimiento de despachos.
+- **En el navegador (`localStorage`):** carrito y mensajes de contacto. Los datos de productos y pedidos de las pantallas actuales se consultan y guardan en la API. Los servicios y contextos locales antiguos se conservan como código legado y para sus pruebas, fuera del flujo principal.
 - La sesión (con el token) se guarda en `sessionStorage` y dura 60 minutos.
 
 ## Integrantes
@@ -29,9 +29,17 @@ Es el sitio del Parcial 1 pasado a React, ordenado con Atomic Design y con Boots
 **Panel de administración**
 
 - Resumen con productos, stock crítico y unidades en bodega.
-- CRUD de productos (crear, editar y eliminar con confirmación).
+- Productos desde MySQL: crear, editar, desactivar con confirmación y reactivar. El formulario utiliza las categorías de la API.
 - Productos con stock crítico (3 unidades o menos).
-- Historial de pedidos por cliente y comprobante de cada pedido, que se puede imprimir.
+- Historial de pedidos reales por cliente y comprobante imprimible.
+- Administración de categorías y usuarios por API.
+
+**Panel de gestión (ADMIN y VENDEDOR)**
+
+- Pedidos reales con filtros por estado y comprobante imprimible.
+- Avances de preparación a despacho y entrega; retiro pasa directamente a entregado.
+- Código de seguimiento obligatorio al despachar, y consulta de las fechas de despacho y entrega.
+- Consulta y actualización de stock, incluidos indicadores de stock crítico.
 
 ## Tecnologías
 
@@ -95,7 +103,7 @@ WHERE u.correo = 'correo-de-la-cuenta' AND ua.aplicacion = 'SONIDO_VIVO';
 
 Luego hay que volver a iniciar sesión para que el token traiga el nuevo rol
 
-Si un cambio en los archivos de `src/data` no aparece en la tienda, hay que borrar el `localStorage` del navegador (F12 → Aplicación → Almacenamiento local → Borrar), porque los datos se guardan ahí la primera vez.
+Los cambios del catálogo, productos y pedidos deben hacerse en la API/MySQL; modificar `src/data` o borrar `localStorage` no actualiza esos datos. El carrito permanece local y puede contener cantidades anteriores: al comprar, el servidor vuelve a validar disponibilidad y stock.
 
 ## Rutas
 
@@ -107,7 +115,8 @@ Si un cambio en los archivos de `src/data` no aparece en la tienda, hay que borr
 | `/carrito` | Carrito |
 | `/checkout` | Confirmar la compra |
 | `/compra-exitosa` y `/compra-fallida` | Resultado de la compra |
-| `/mis-pedidos` | Pedidos del cliente con sesión |
+| `/mis-pedidos` | Pedidos del cliente con sesión y seguimiento |
+| `/mis-pedidos/:id` | Comprobante propio del cliente |
 | `/login` y `/registro` | Iniciar sesión y crear cuenta |
 | `/contacto` | Contáctanos |
 | `/admin` | Resumen del panel |
@@ -115,7 +124,11 @@ Si un cambio en los archivos de `src/data` no aparece en la tienda, hay que borr
 | `/admin/criticos` | Stock crítico |
 | `/admin/historial` | Historial de pedidos por cliente |
 | `/admin/pedidos/:id` | Comprobante de un pedido |
-| `/admin/usuarios` | Administrar usuarios (listar, editar y desactivar) |
+| `/admin/usuarios` | Administrar usuarios (listar, crear, editar, desactivar y reactivar) |
+| `/admin/categorias` | Administrar categorías |
+| `/gestion/pedidos` | Pedidos y filtros por estado (ADMIN/VENDEDOR) |
+| `/gestion/pedidos/:id` | Detalle, comprobante y cambio de estado (ADMIN/VENDEDOR) |
+| `/gestion/stock` | Consulta y actualización de stock (ADMIN/VENDEDOR) |
 | cualquier otra | Página no encontrada |
 
 ## Estructura del proyecto
@@ -135,9 +148,10 @@ src/
 ├── pages/            Inicio, Catalogo, DetalleProducto, Carrito, Checkout, ResultadoCompra,
 │   │                 MisPedidos, InicioSesion, Registro, Contacto, NoEncontrada
 │   └── admin/        AdminDashboard, AdminProductos, AdminCriticos, AdminHistorial, AdminComprobante, AdminUsuarios
-├── context/          ProductosContext, CarritoContext
-├── services/         authApi (Axios), usuarioService, productoService, pedidoService, contactoService
-├── hooks/            useTituloPagina
+├── context/          CarritoContext; ProductosContext legado, fuera del flujo principal
+├── services/         authApi (Axios), usuarioService, categoriaService, adminProductoService,
+│                     gestionService, contactoService; productoService y pedidoService legados
+├── hooks/            useTituloPagina, useCategorias, useProductosAdmin
 ├── utils/            Validaciones, carrito, checkout, formatoPrecio, historial, stock,
 │                     validacionesProducto
 ├── data/             productos.json (51), categorias.json (10), usuarios.json
@@ -146,7 +160,7 @@ src/
 
 ## Cómo trabajamos en Git
 
-Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request. Antes de abrir un PR se corren `npm run test:run` y `npm run build`.
+Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request. Antes de integrar se ejecutan `npm run lint`, `npm run test:run` y `npm run build`. El workflow de frontend comprueba estos pasos en los Pull Requests. Estas pruebas no sustituyen la aceptación contra EC2/RDS.
 
 ## Material complementario
 
@@ -156,3 +170,14 @@ https://drive.google.com/drive/folders/1_-dlkS4pMDy27in66swgM5de4C8gpkc1?usp=dri
 ## Repositorio del backend
 
 https://github.com/krinfyw/backend-fullstack-moviles
+
+## Comprobación de la integración administrativa
+
+1. Con ADMIN, crear y editar un producto usando una categoría de la API; recargar y verificar los cambios en el catálogo.
+2. Desactivar el producto, comprobar que desaparece del catálogo y reactivarlo desde el panel.
+3. Comprar con un CLIENTE; comprobar el stock real en Resumen, Stock crítico y Gestión de stock, usando Actualizar si la pantalla ya estaba abierta.
+4. En Historial, seleccionar cada cliente y abrir su comprobante; los pedidos locales antiguos no deben aparecer.
+5. Con VENDEDOR, gestionar pedidos y stock y confirmar que no puede abrir usuarios, categorías ni el CRUD administrativo de productos.
+6. Verificar despacho con seguimiento, retiro sin despacho y rechazo de transiciones inválidas.
+
+La base de datos necesita las migraciones del backend, incluida V5 para seguimiento. Las URLs públicas, la rotación de credenciales y las evidencias del EFT se verifican con el responsable del despliegue; no se infieren del código.
