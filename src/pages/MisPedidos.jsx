@@ -109,6 +109,12 @@ export default function MisPedidos() {
               {pedido.cantidadItems} {pedido.cantidadItems === 1 ? 'producto' : 'productos'}
             </p>
 
+            {pedido.codigoSeguimiento && (
+              <p className="mb-2">
+                <strong>Código de seguimiento:</strong> {pedido.codigoSeguimiento}
+              </p>
+            )}
+
             <EstadoPedido estado={pedido.estado} />
 
             <Boton

@@ -99,6 +99,21 @@ describe('MisPedidos', () => {
     expect(screen.getByText('Página del comprobante')).toBeInTheDocument()
   })
 
+  it('muestra el código de seguimiento solo en los pedidos despachados', async () => {
+    solicitarApi.mockResolvedValue({
+      status: 200,
+      data: [
+        { ...resumen[0], estado: 'despachado', codigoSeguimiento: 'CHX-123456' },
+        resumen[1],
+      ],
+    })
+
+    renderizar()
+
+    expect(await screen.findByText('CHX-123456')).toBeInTheDocument()
+    expect(screen.getAllByText('Código de seguimiento:')).toHaveLength(1)
+  })
+
   it('avisa cuando el cliente todavía no tiene pedidos', async () => {
     solicitarApi.mockResolvedValue({ status: 200, data: [] })
 

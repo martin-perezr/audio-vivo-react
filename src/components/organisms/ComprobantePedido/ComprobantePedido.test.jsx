@@ -17,4 +17,29 @@ describe('ComprobantePedido', () => {
     expect(screen.getByText(/Despacho a Av\. Libertad 100, Viña del Mar/)).toBeInTheDocument()
     expect(screen.getByText('Púas × 2')).toBeInTheDocument()
   })
+
+  it('no muestra seguimiento mientras el pedido no se despacha', () => {
+    render(<ComprobantePedido pedido={pedido} />)
+
+    expect(screen.queryByText(/Código de seguimiento/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Despachado:/)).not.toBeInTheDocument()
+  })
+
+  it('muestra el código de seguimiento y las fechas de despacho y entrega', () => {
+    render(
+      <ComprobantePedido
+        pedido={{
+          ...pedido,
+          estado: 'entregado',
+          codigoSeguimiento: 'CHX-123456',
+          fechaDespacho: '2026-12-08T10:00:00',
+          fechaEntrega: '2026-12-09T15:30:00',
+        }}
+      />
+    )
+
+    expect(screen.getByText('CHX-123456')).toBeInTheDocument()
+    expect(screen.getByText('Despachado:')).toBeInTheDocument()
+    expect(screen.getByText('Entregado:')).toBeInTheDocument()
+  })
 })
