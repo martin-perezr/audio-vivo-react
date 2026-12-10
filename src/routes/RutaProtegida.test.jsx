@@ -63,3 +63,30 @@ it('deja pasar si la cuenta tiene el rol pedido', async () => {
 
   expect(await screen.findByText('Contenido privado')).toBeInTheDocument()
 })
+
+function renderizarConRoles(roles) {
+  return render(
+    <MemoryRouter initialEntries={['/gestion']}>
+      <Routes>
+        <Route path="/" element={<p>Inicio</p>} />
+        <Route element={<RutaProtegida roles={roles} />}>
+          <Route path="/gestion" element={<p>Panel de gestión</p>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>
+  )
+}
+
+it('deja pasar a cualquiera de los roles permitidos', async () => {
+  revalidarSesion.mockResolvedValue({ id: 3, rol: 'vendedor' })
+  renderizarConRoles(['admin', 'vendedor'])
+
+  expect(await screen.findByText('Panel de gestión')).toBeInTheDocument()
+})
+
+it('manda al inicio si el rol no está entre los permitidos', async () => {
+  revalidarSesion.mockResolvedValue({ id: 7, rol: 'cliente' })
+  renderizarConRoles(['admin', 'vendedor'])
+
+  expect(await screen.findByText('Inicio')).toBeInTheDocument()
+})

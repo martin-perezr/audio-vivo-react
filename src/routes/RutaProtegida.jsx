@@ -3,7 +3,9 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { revalidarSesion } from '../services/usuarioService'
 
 
-export function RutaProtegida({ rol }) {
+// rol: un rol exigido ('admin'); roles: varios permitidos (['admin', 'vendedor']).
+export function RutaProtegida({ rol, roles }) {
+  const permitidos = roles ?? (rol ? [rol] : null)
   const location = useLocation()
   // undefined = todavía se está confirmando la sesión con el backend.
   const [sesion, setSesion] = useState(undefined)
@@ -18,7 +20,7 @@ export function RutaProtegida({ rol }) {
 
   if (sesion === undefined) return <p role="status" className="p-4">Verificando sesión…</p>
   if (!sesion) return <Navigate to="/login" replace state={{ desde: location.pathname }} />
-  if (rol && sesion.rol !== rol) return <Navigate to="/" replace />
+  if (permitidos && !permitidos.includes(sesion.rol)) return <Navigate to="/" replace />
 
   return <Outlet />
 }
