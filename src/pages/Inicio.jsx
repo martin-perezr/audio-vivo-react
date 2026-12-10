@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import categorias from '../data/categorias.json'
+import Alert from 'react-bootstrap/Alert'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica/PlantillaPublica'
 import { CarruselCategorias } from '../components/organisms/CarruselCategorias/CarruselCategorias'
 import { useTituloPagina } from '../hooks/useTituloPagina'
@@ -10,7 +10,7 @@ export default function Inicio() {
   const navigate = useNavigate()
   const { categorias, cargando, error } = useCategorias()
   useTituloPagina('Inicio')
-  
+
   return (
     <PlantillaPublica>
       <section className="seccion-video">
@@ -33,10 +33,14 @@ export default function Inicio() {
         <div className="titulo-categorias">
           <h2>Explorar Catálogo</h2>
         </div>
-        <CarruselCategorias
-          categorias={categorias}
-          onVer={(slug) => navigate(`/categoria/${slug}`)}
-        />
+        {cargando && <p role="status">Cargando categorías...</p>}
+        {error && <Alert variant="danger">{error}</Alert>}
+        {!cargando && !error && (
+          <CarruselCategorias
+            categorias={categorias}
+            onVer={(slug) => navigate(`/categoria/${slug}`)}
+          />
+        )}
       </section>
     </PlantillaPublica>
   )
