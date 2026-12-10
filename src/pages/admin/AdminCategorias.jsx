@@ -192,7 +192,11 @@ export default function AdminCategorias() {
                             size="sm"
                             className="me-2"
                             disabled={ocupado || edicion !== null}
-                            onClick={() => setEdicion({ ...categoria })}
+                            onClick={() => setEdicion({
+                                ...categoria,
+                                descripcion: categoria.descripcion ?? '',
+                                imagen: categoria.imagen ?? '',
+                            })}
                             >
                             Editar
                         </Button>
