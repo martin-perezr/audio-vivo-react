@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "como-elegir-tu-primera-guitarra",
+    "titulo": "Cómo elegir tu primera guitarra",
+    "fecha": "2026-11-10",
+    "resumen": "Acústica o eléctrica, tamaño y presupuesto: lo que conviene revisar antes de comprar.",
+    "imagen": "/img/guitarraAcustica.jpg",
+    "contenido": [
+      "La primera decisión es el estilo. Si te gusta tocar canciones con acordes y cantar, una guitarra acústica es la opción más simple: no necesita amplificador y se puede llevar a cualquier parte.",
+      "Si te atrae el rock o el blues, una guitarra eléctrica es más cómoda para los dedos, pero suma el costo de un amplificador y un cable.",
+      "Para niños entre 6 y 10 años, una guitarra 3/4 evita posturas forzadas. En la tienda puedes probar distintos tamaños antes de decidir.",
+      "Por último, revisa la altura de las cuerdas sobre el diapasón: si están muy altas, tocar cuesta más y es fácil desanimarse en las primeras semanas."
+    ]
+  },
+  {
+    "slug": "cuidados-basicos-de-tu-instrumento",
+    "titulo": "Cuidados básicos para que tu instrumento dure",
+    "fecha": "2026-11-24",
+    "resumen": "Humedad, limpieza y cambio de cuerdas: hábitos simples que alargan la vida de tu instrumento.",
+    "imagen": "/img/puas.webp",
+    "contenido": [
+      "La madera reacciona a los cambios de humedad y temperatura. Guarda tu instrumento en su estuche y lejos de ventanas o estufas.",
+      "Después de tocar, limpia las cuerdas y el diapasón con un paño seco. El sudor oxida las cuerdas y apaga el sonido.",
+      "Cambia las cuerdas cuando suenen opacas o cueste afinar. Si tocas a diario, eso suele ocurrir cada uno o dos meses.",
+      "Si notas trastes que zumban o el mástil curvado, trae el instrumento a la tienda: también reparamos instrumentos de cuerda."
+    ]
+  }
+]

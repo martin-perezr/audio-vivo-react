@@ -39,6 +39,9 @@ export function Navbar(props) {
             <Nav.Link href="/nosotros" onClick={ir('/nosotros')}>
               Nosotros
             </Nav.Link>
+            <Nav.Link href="/blog" onClick={ir('/blog')}>
+              Blog
+            </Nav.Link>
             <Nav.Link href="/carrito" onClick={ir('/carrito')}>
               <img className="icono-carrito" src="/img/shopping-cart.png" alt="Carrito de compras" />
               <span className="contador-carrito">{props.cantidadCarrito}</span>
