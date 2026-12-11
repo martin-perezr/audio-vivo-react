@@ -1,15 +1,9 @@
 import Table from 'react-bootstrap/Table'
 import { Boton } from '../../atoms/Boton/Boton'
 import { formatoPrecio } from '../../../utils/formatoPrecio'
-import { ESTADOS_PEDIDO } from '../../../services/pedidoService'
+import { TEXTO_ESTADO } from '../../../utils/estadosPedido'
 
-// Pedidos de un cliente. "Ver comprobante" avisa al padre el número del pedido.
 export function TablaHistorial(props) {
-  // Convierte la clave del estado ('preparacion') en su texto ('En preparación').
-  function textoEstado(estado) {
-    return ESTADOS_PEDIDO.find((e) => e.valor === estado)?.texto ?? estado
-  }
-
   return (
     <Table striped bordered hover responsive className="align-middle">
       <thead>
@@ -26,10 +20,10 @@ export function TablaHistorial(props) {
         {props.pedidos.map((pedido) => (
           <tr key={pedido.id}>
             <td>{pedido.id}</td>
-            <td>{pedido.fecha}</td>
+            <td>{new Date(pedido.fecha).toLocaleDateString('es-CL')}</td>
             <td>{pedido.entrega === 'despacho' ? 'Despacho' : 'Retiro en tienda'}</td>
             <td>{formatoPrecio(pedido.total)}</td>
-            <td>{textoEstado(pedido.estado)}</td>
+            <td>{TEXTO_ESTADO[pedido.estado] ?? pedido.estado}</td>
             <td>
               <Boton variante="filtro" onClick={() => props.onVer(pedido.id)}>Ver comprobante</Boton>
             </td>
