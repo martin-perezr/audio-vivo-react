@@ -14,4 +14,18 @@ describe('TarjetaProducto', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver detalle' }))
     expect(onVer).toHaveBeenCalledWith(4)
   })
+
+  it('muestra el descuento y el precio anterior cuando está en oferta', () => {
+    const oferta = { ...producto, stock: 3, precio: 79990, precioAnterior: 99990 }
+    render(<TarjetaProducto producto={oferta} onAgregar={() => {}} onVer={() => {}} />)
+
+    expect(screen.getByText('-20%')).toBeInTheDocument()
+    expect(screen.getByText('Antes $99.990')).toBeInTheDocument()
+  })
+
+  it('no muestra descuento si no hay precio anterior', () => {
+    render(<TarjetaProducto producto={producto} onAgregar={() => {}} onVer={() => {}} />)
+
+    expect(screen.queryByText(/Antes/)).not.toBeInTheDocument()
+  })
 })

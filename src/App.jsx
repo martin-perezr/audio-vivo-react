@@ -12,6 +12,8 @@ import ResultadoCompra from './pages/ResultadoCompra'
 import MisPedidos from './pages/MisPedidos'
 import ComprobanteCliente from './pages/ComprobanteCliente'
 import Perfil from './pages/Perfil'
+import Ofertas from './pages/Ofertas'
+import Nosotros from './pages/Nosotros'
 
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProductos from './pages/admin/AdminProductos'
@@ -36,6 +38,8 @@ export default function App() {
         <Route path="/login" element={<InicioSesion />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/contacto" element={<Contacto />} />
+        <Route path="/ofertas" element={<Ofertas />} />
+        <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/producto/:id" element={<DetalleProducto />} />
         <Route path="/carrito" element={<Carrito />} />
 
