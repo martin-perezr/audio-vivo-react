@@ -3,9 +3,10 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import AdminUsuarios from './AdminUsuarios'
-import { desactivarUsuario, listarUsuarios, obtenerSesion } from '../../services/usuarioService'
+import { cambiarRolUsuario, desactivarUsuario, listarUsuarios, obtenerSesion } from '../../services/usuarioService'
 
 vi.mock('../../services/usuarioService', () => ({
+  cambiarRolUsuario: vi.fn(),
   cerrarSesion: vi.fn(),
   desactivarUsuario: vi.fn(),
   listarUsuarios: vi.fn(),
@@ -64,4 +65,23 @@ it('muestra "Ver pedidos" solo en las filas de clientes', async () => {
 
   expect(within(filaAna).getByRole('button', { name: 'Ver pedidos' })).toBeInTheDocument()
   expect(within(filaAdmin).queryByRole('button', { name: 'Ver pedidos' })).not.toBeInTheDocument()
+})
+
+it('cambia el rol de un usuario sin recargar la lista', async () => {
+  cambiarRolUsuario.mockResolvedValue({ status: 204 })
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<MemoryRouter><AdminUsuarios /></MemoryRouter>)
+
+  const selector = await screen.findByLabelText('Rol de Ana')
+  await userEvent.selectOptions(selector, 'VENDEDOR')
+
+  expect(cambiarRolUsuario).toHaveBeenCalledWith(2, 'VENDEDOR', 'jwt-de-prueba')
+  expect(await screen.findByLabelText('Rol de Ana')).toHaveValue('VENDEDOR')
+  expect(listarUsuarios).toHaveBeenCalledTimes(1)
+})
+
+it('no deja que el administrador cambie su propio rol', async () => {
+  render(<MemoryRouter><AdminUsuarios /></MemoryRouter>)
+
+  expect(await screen.findByLabelText('Rol de Admin')).toBeDisabled()
 })
