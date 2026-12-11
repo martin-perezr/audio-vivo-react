@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Carrito from './Carrito'
-import { ProductosProvider } from '../context/ProductosContext'
 import { CarritoProvider } from '../context/CarritoContext'
 
 beforeEach(() => {
@@ -12,9 +11,7 @@ beforeEach(() => {
 function renderizar(ui, ruta = '/') {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
-      <ProductosProvider>
         <CarritoProvider>{ui}</CarritoProvider>
-      </ProductosProvider>
     </MemoryRouter>
   )
 }

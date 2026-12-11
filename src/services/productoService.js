@@ -1,43 +1,25 @@
-import productosIniciales from '../data/productos.json'
-const CLAVE = 'sonido_vivo_productos'
+import { solicitarApi } from './authApi'
 
-function leer(){
-    const guardado = localStorage.getItem(CLAVE)
-    if (guardado === null) {
-        localStorage.setItem(CLAVE, JSON.stringify(productosIniciales))
-        return [...productosIniciales]
-}
-    return JSON.parse(guardado)
+export function listarProductosAdmin(token) {
+  return solicitarApi('GET', '/admin/productos', { token })
 }
 
-function guardar(lista){
-    localStorage.setItem(CLAVE, JSON.stringify(lista))
+export function crearProducto(datos, token) {
+  return solicitarApi('POST', '/admin/productos', { data: datos, token })
 }
 
-export function listarProductos(){
-    return leer()
+export function editarProducto(id, datos, token) {
+  return solicitarApi('PUT', `/admin/productos/${id}`, { data: datos, token })
 }
 
-export function obtenerProducto(id){
-    return leer().find((p) => p.id === id) ??
-    null
+export function desactivarProducto(id, token) {
+  return solicitarApi('DELETE', `/admin/productos/${id}`, { token })
 }
 
-export function crearProducto(datos){
-    const lista = leer()
-    const nuevoId = Math.max(0,...lista.map((p) => p.id)) + 1
-    const nuevo = { ...datos, id: nuevoId}
-    guardar([...lista, nuevo])
-    return nuevo
+export function activarProducto(id, token) {
+  return solicitarApi('PUT', `/admin/productos/${id}/activar`, { token })
 }
 
-export function actualizarProducto(id, cambios){
-    const lista = leer().map((p) => (p.id === id ? {...p,...cambios} : p))
-    guardar(lista)
-    return lista.find((p) => p.id === id) ??
-    null
-}
-
-export function eliminarProducto(id){
-    guardar(leer().filter((p) => p.id !== id))
+export function listarCriticos(token, umbral = 3) {
+  return solicitarApi('GET', `/admin/productos/criticos?umbral=${umbral}`, { token })
 }

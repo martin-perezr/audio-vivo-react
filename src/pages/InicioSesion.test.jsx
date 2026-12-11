@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { CarritoProvider } from '../context/CarritoContext'
-import { ProductosProvider } from '../context/ProductosContext'
 import { enviarAuth } from '../services/authApi'
 import InicioSesion from './InicioSesion'
 import Registro from './Registro'
@@ -19,7 +18,6 @@ beforeEach(() => {
 function renderizar(ruta = '/login') {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
-      <ProductosProvider>
         <CarritoProvider>
           <Routes>
             <Route path="/login" element={<InicioSesion />} />
@@ -28,7 +26,6 @@ function renderizar(ruta = '/login') {
             <Route path="/admin" element={<h1>Panel de administración</h1>} />
           </Routes>
         </CarritoProvider>
-      </ProductosProvider>
     </MemoryRouter>
   )
 }

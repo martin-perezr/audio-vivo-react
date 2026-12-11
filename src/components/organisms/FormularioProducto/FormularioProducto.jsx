@@ -2,20 +2,27 @@ import { useState } from 'react'
 import Form from 'react-bootstrap/Form'
 import Row from 'react-bootstrap/Row'
 import Col from 'react-bootstrap/Col'
-import categorias from '../../../data/categorias.json'
 import { CampoFormulario } from '../../molecules/CampoFormulario/CampoFormulario'
-import { Selector } from '../../atoms/Selector/Selector'
 import { Boton } from '../../atoms/Boton/Boton'
 import { validarProducto } from '../../../utils/validacionesProducto'
 
 const VACIO = {
-  codigo: '', categoria: categorias[0].nombre, nombre: '', marca: '', modelo: '',
-  precio: '', stock: '', descripcion: '', imagen: '',
+  codigo: '', categoriaId: '', nombre: '', marca: '', modelo: '',
+  precio: '', stock: '', descripcion: '', imagen: '', precioAnterior: '',
 }
 
-// Formulario para crear o editar un producto. "inicial" trae los datos al editar ({} al crear).
+function datosIniciales(inicial, categorias) {
+  const datos = { ...VACIO }
+  Object.keys(VACIO).forEach((campo) => {
+    if (inicial[campo] !== undefined && inicial[campo] !== null) datos[campo] = String(inicial[campo])
+  })
+  if (!datos.categoriaId && categorias.length > 0) datos.categoriaId = String(categorias[0].id)
+  return datos
+}
+
 export function FormularioProducto(props) {
-  const [datos, setDatos] = useState({ ...VACIO, ...props.inicial })
+  const categorias = props.categorias ?? []
+  const [datos, setDatos] = useState(() => datosIniciales(props.inicial, categorias))
   const [errores, setErrores] = useState({})
 
   function cambiar(campo) {
@@ -31,8 +38,6 @@ export function FormularioProducto(props) {
     }
   }
 
-  const opciones = categorias.map((c) => ({ valor: c.nombre, texto: c.nombre }))
-
   return (
     <Form onSubmit={manejarEnvio} noValidate>
       <Row>
@@ -41,8 +46,14 @@ export function FormularioProducto(props) {
             onChange={cambiar('codigo')} error={errores.codigo} />
         </Col>
         <Col md={8} className="mb-3">
-          <label htmlFor="categoria" className="form-label fw-bold d-block">Categoría</label>
-          <Selector id="categoria" valor={datos.categoria} opciones={opciones} onChange={cambiar('categoria')} />
+          <Form.Label htmlFor="categoria" className="fw-bold">Categoría</Form.Label>
+          <Form.Select id="categoria" value={datos.categoriaId} isInvalid={Boolean(errores.categoriaId)}
+            onChange={(e) => cambiar('categoriaId')(e.target.value)}>
+            {categorias.map((c) => (
+              <option key={c.id} value={c.id}>{c.nombre}{c.activo === false ? ' (inactiva)' : ''}</option>
+            ))}
+          </Form.Select>
+          <Form.Control.Feedback type="invalid">{errores.categoriaId}</Form.Control.Feedback>
         </Col>
         <Col md={6}>
           <CampoFormulario id="nombre" etiqueta="Nombre" valor={datos.nombre}
@@ -53,19 +64,23 @@ export function FormularioProducto(props) {
             onChange={cambiar('marca')} error={errores.marca} />
         </Col>
         <Col md={3}>
-          <CampoFormulario id="modelo" etiqueta="Modelo" valor={datos.modelo}
-            onChange={cambiar('modelo')} error={errores.modelo} />
+          <CampoFormulario id="modelo" etiqueta="Modelo (opcional)" valor={datos.modelo}
+            onChange={cambiar('modelo')} />
         </Col>
         <Col md={3}>
           <CampoFormulario id="precio" etiqueta="Precio (CLP)" tipo="number" valor={datos.precio}
             onChange={cambiar('precio')} error={errores.precio} />
         </Col>
         <Col md={3}>
+          <CampoFormulario id="precioAnterior" etiqueta="Precio anterior (oferta)" tipo="number"
+            valor={datos.precioAnterior} onChange={cambiar('precioAnterior')} error={errores.precioAnterior} />
+        </Col>
+        <Col md={3}>
           <CampoFormulario id="stock" etiqueta="Stock" tipo="number" valor={datos.stock}
             onChange={cambiar('stock')} error={errores.stock} />
         </Col>
-        <Col md={6}>
-          <CampoFormulario id="imagen" etiqueta="Imagen (ruta, opcional)" valor={datos.imagen}
+        <Col md={3}>
+          <CampoFormulario id="imagen" etiqueta="Imagen (opcional)" valor={datos.imagen}
             onChange={cambiar('imagen')} placeholder="/img/logo.png" />
         </Col>
         <Col xs={12}>
@@ -74,7 +89,7 @@ export function FormularioProducto(props) {
         </Col>
       </Row>
       <div className="d-flex gap-2">
-        <Boton tipo="submit">Guardar</Boton>
+        <Boton tipo="submit" deshabilitado={props.ocupado}>Guardar</Boton>
         <Boton variante="filtro" onClick={props.onCancelar}>Cancelar</Boton>
       </div>
     </Form>
