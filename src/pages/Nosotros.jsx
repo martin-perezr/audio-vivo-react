@@ -5,6 +5,7 @@ import Card from 'react-bootstrap/Card'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica/PlantillaPublica'
 import { Boton } from '../components/atoms/Boton/Boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
+import { MapaTienda } from '../components/organisms/MapaTienda/MapaTienda'
 export default function Nosotros() {
   const navigate = useNavigate()
   useTituloPagina('Nosotros')
@@ -45,6 +46,7 @@ efectos y accesorios.
           </Card>
         </Col>
       </Row>
+      <MapaTienda />
       <div className="d-flex flex-wrap justify-content-center gap-2">
         <Boton onClick={() => navigate('/catalogo')}>Ver el catálogo</Boton>
         <Boton variante="filtro" onClick={() => navigate('/contacto')}>Escríbenos</Boton>
