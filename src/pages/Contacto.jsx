@@ -4,6 +4,7 @@ import { PlantillaPublica } from '../components/templates/PlantillaPublica/Plant
 import { FormularioContacto } from '../components/organisms/FormularioContacto/FormularioContacto'
 import { guardarMensaje } from '../services/contactoService'
 import { useTituloPagina } from '../hooks/useTituloPagina'
+import { MapaTienda } from '../components/organisms/MapaTienda/MapaTienda'
 import './InicioSesion.css'
 
 export default function Contacto() {
@@ -27,6 +28,7 @@ export default function Contacto() {
         )}
         <FormularioContacto onEnviar={enviar} />
       </section>
+      <MapaTienda />
     </PlantillaPublica>
   )
 }
