@@ -55,6 +55,9 @@ export function Navbar(props) {
                 <Nav.Link href="/mis-pedidos" onClick={ir('/mis-pedidos')}>
                   Mis pedidos
                 </Nav.Link>
+                <Nav.Link href="/perfil" onClick={ir('/perfil')}>
+                  Mi perfil
+                </Nav.Link>
                 <Nav.Link as="button" type="button" onClick={props.onCerrarSesion}>
                   Cerrar sesión ({props.usuario.nombre})
                 </Nav.Link>

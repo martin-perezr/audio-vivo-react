@@ -126,3 +126,18 @@ export function modificarUsuario(id, datos, token) {
 export function desactivarUsuario(id, token) {
     return solicitarApi('DELETE', '/usuarios/' + id, { token })
 }
+
+export function obtenerPerfil(token) {
+    return solicitarApi('GET', '/perfil', { token })
+}
+export function modificarPerfil(datos, token) {
+    return solicitarApi('PUT', '/perfil', { data: datos, token })
+}
+export function actualizarSesion(cambios) {
+    const sesion = obtenerSesion()
+    if (!sesion) return null
+    const actualizada = { ...sesion, ...cambios }
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(actualizada))
+    revalidacion = Promise.resolve(actualizada)
+    return actualizada
+}

@@ -11,6 +11,7 @@ import Checkout from './pages/Checkout'
 import ResultadoCompra from './pages/ResultadoCompra'
 import MisPedidos from './pages/MisPedidos'
 import ComprobanteCliente from './pages/ComprobanteCliente'
+import Perfil from './pages/Perfil'
 
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProductos from './pages/admin/AdminProductos'
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/compra-fallida" element={<ResultadoCompra exito={false} />} />
           <Route path="/mis-pedidos" element={<MisPedidos />} />
           <Route path="/mis-pedidos/:id" element={<ComprobanteCliente />} />
+          <Route path="/perfil" element={<Perfil />} />
         </Route>
 
         <Route element={<RutaProtegida rol="admin" />}>
