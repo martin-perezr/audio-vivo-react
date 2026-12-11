@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Alert from 'react-bootstrap/Alert'
+import Form from 'react-bootstrap/Form'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica/PlantillaPublica'
 import { FiltroCategoria } from '../components/molecules/FiltroCategoria/FiltroCategoria'
 import { CatalogoProductos } from '../components/organisms/CatalogoProductos/CatalogoProductos'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useCarrito } from '../context/CarritoContext'
 import { solicitarApi } from '../services/authApi'
+import { buscarProductos } from '../utils/busqueda'
 
 export default function Catalogo() {
   const navigate = useNavigate()
   const { slug = '' } = useParams()
+  const [parametros, setParametros] = useSearchParams()
+  const consulta = parametros.get('q') ?? ''
   const { agregar } = useCarrito()
 
   const [productos, setProductos] = useState([])
@@ -22,20 +26,20 @@ export default function Catalogo() {
 
   useTituloPagina(categoria ? categoria.nombre : 'Catálogo')
 
-  const visibles = categoria
+  const deCategoria = categoria
     ? productos.filter((p) => p.categoria === categoria.nombre)
     : productos
+  const visibles = buscarProductos(deCategoria, consulta)
 
   useEffect(() => {
     let vigente = true
 
     async function cargarCatalogo() {
       try {
-        const [respuestaProductos, respuestaCategorias] =
-          await Promise.all([
-            solicitarApi('GET', '/catalogo/productos'),
-            solicitarApi('GET', '/catalogo/categorias'),
-          ])
+        const [respuestaProductos, respuestaCategorias] = await Promise.all([
+          solicitarApi('GET', '/catalogo/productos'),
+          solicitarApi('GET', '/catalogo/categorias'),
+        ])
 
         if (!vigente) return
 
@@ -67,7 +71,12 @@ export default function Catalogo() {
   }, [])
 
   function elegirCategoria(nuevoSlug) {
-    navigate(nuevoSlug ? `/categoria/${nuevoSlug}` : '/catalogo')
+    const destino = nuevoSlug ? `/categoria/${nuevoSlug}` : '/catalogo'
+    navigate(consulta ? `${destino}?q=${encodeURIComponent(consulta)}` : destino)
+  }
+
+  function buscar(texto) {
+    setParametros(texto ? { q: texto } : {}, { replace: true })
   }
 
   return (
@@ -82,17 +91,32 @@ export default function Catalogo() {
 
       {!cargando && !error && (
         <>
+          <Form.Control
+            type="search"
+            className="mb-3"
+            placeholder="Buscar por nombre, marca o código"
+            aria-label="Buscar productos"
+            value={consulta}
+            onChange={(e) => buscar(e.target.value)}
+          />
+
           <FiltroCategoria
             categorias={categorias}
             activa={slug}
             onElegir={elegirCategoria}
           />
 
-          <CatalogoProductos
-            productos={visibles}
-            onAgregar={agregar}
-            onVer={(id) => navigate(`/producto/${id}`)}
-          />
+          {consulta && visibles.length === 0 ? (
+            <p className="text-center my-5">
+              No encontramos productos para "{consulta}".
+            </p>
+          ) : (
+            <CatalogoProductos
+              productos={visibles}
+              onAgregar={agregar}
+              onVer={(id) => navigate(`/producto/${id}`)}
+            />
+          )}
         </>
       )}
     </PlantillaPublica>
