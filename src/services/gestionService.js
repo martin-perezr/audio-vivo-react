@@ -2,8 +2,9 @@ import { solicitarApi } from './authApi'
 
 // Operaciones del panel interno (ADMIN y VENDEDOR): pedidos y stock.
 
-export function listarPedidosGestion(token) {
-  return solicitarApi('GET', '/admin/pedidos', { token })
+export function listarPedidosGestion(token, usuarioId) {
+  const filtro = usuarioId ? `?usuarioId=${usuarioId}` : ''
+  return solicitarApi('GET', `/admin/pedidos${filtro}`, { token })
 }
 
 export function obtenerPedidoGestion(id, token) {

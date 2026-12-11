@@ -55,3 +55,13 @@ it('deja al usuario activo si el backend rechaza la desactivación', async () =>
   expect(await screen.findByText('El usuario ya no está disponible.')).toBeInTheDocument()
   expect(within(fila).getByText('Activo')).toBeInTheDocument()
 })
+
+it('muestra "Ver pedidos" solo en las filas de clientes', async () => {
+  render(<MemoryRouter><AdminUsuarios /></MemoryRouter>)
+
+  const filaAna = (await screen.findByText('Ana')).closest('tr')
+  const filaAdmin = screen.getByText('Admin').closest('tr')
+
+  expect(within(filaAna).getByRole('button', { name: 'Ver pedidos' })).toBeInTheDocument()
+  expect(within(filaAdmin).queryByRole('button', { name: 'Ver pedidos' })).not.toBeInTheDocument()
+})

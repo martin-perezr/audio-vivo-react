@@ -190,6 +190,12 @@ export default function AdminUsuarios() {
               <td>
                 <Button size="sm" disabled={ocupado}
                   onClick={() => editar(usuario)}>Editar</Button>{' '}
+                {usuario.rol === 'CLIENTE' && (
+                  <>
+                    <Button size="sm" variant="outline-secondary" disabled={ocupado}
+                      onClick={() => navigate(`/admin/historial?usuarioId=${usuario.id}`)}>Ver pedidos</Button>{' '}
+                  </>
+                )}
                 {usuario.activo ? (
                   <Button size="sm" variant="outline-danger"
                     disabled={ocupado || usuario.id === sesion?.id}
