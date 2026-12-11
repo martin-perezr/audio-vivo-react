@@ -23,6 +23,7 @@ import AdminComprobante from './pages/admin/AdminComprobante'
 import AdminHistorial from './pages/admin/AdminHistorial'
 import AdminCriticos from './pages/admin/AdminCriticos'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
+import AdminReportes from './pages/admin/AdminReportes'
 import { RutaProtegida } from './routes/RutaProtegida'
 import AdminCategorias from './pages/admin/AdminCategorias'
 import GestionPedidos from './pages/gestion/GestionPedidos'
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/admin/criticos" element={<AdminCriticos />} />
           <Route path="/admin/usuarios" element={<AdminUsuarios />} />
           <Route path="/admin/categorias" element={<AdminCategorias />} />
+          <Route path="/admin/reportes" element={<AdminReportes />} />
         </Route>
 
         <Route element={<RutaProtegida roles={['admin', 'vendedor']} />}>
