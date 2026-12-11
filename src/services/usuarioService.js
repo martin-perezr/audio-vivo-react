@@ -141,3 +141,7 @@ export function actualizarSesion(cambios) {
     revalidacion = Promise.resolve(actualizada)
     return actualizada
 }
+
+export function cambiarRolUsuario(id, rol, token) {
+    return solicitarApi('PUT', '/usuarios/' + id + '/rol', { data: { rol }, token })
+}

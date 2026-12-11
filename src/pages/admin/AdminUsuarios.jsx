@@ -8,6 +8,7 @@ import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin/Planti
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 import {
   activarUsuario,
+  cambiarRolUsuario,
   cerrarSesion,
   crearUsuario,
   desactivarUsuario,
@@ -18,6 +19,7 @@ import {
 } from '../../services/usuarioService'
 
 const ALTA_VACIA = { nombre: '', correo: '', password: '', rol: 'CLIENTE' }
+const TEXTO_ROL = { CLIENTE: 'Cliente', VENDEDOR: 'Vendedor', ADMIN: 'Administrador' }
 
 export default function AdminUsuarios() {
   const navigate = useNavigate()
@@ -116,6 +118,17 @@ export default function AdminUsuarios() {
     guardarCambio(usuario.id, () => activarUsuario(usuario.id, token), { activo: true })
   }
 
+  function cambiarRol(usuario, rol) {
+    if (!window.confirm(`¿Cambiar el rol de ${usuario.nombre} a ${TEXTO_ROL[rol]}? Tendrá que volver a iniciar sesión.`)) return
+    ejecutar(async () => {
+      const respuesta = await cambiarRolUsuario(usuario.id, rol, token)
+      if (respuesta.status === 409) throw new Error('No puedes cambiar tu propio rol.')
+      if (comprobar(respuesta, 204)) {
+        setUsuarios((actuales) => actuales.map((u) => (u.id === usuario.id ? { ...u, rol } : u)))
+      }
+    })
+  }
+
   return (
     <PlantillaAdmin>
       <div className="d-flex justify-content-between align-items-center mb-4">
@@ -185,7 +198,15 @@ export default function AdminUsuarios() {
             <tr key={usuario.id}>
               <td>{usuario.nombre}</td>
               <td>{usuario.correo}</td>
-              <td>{usuario.rol}</td>
+              <td>
+                <Form.Select size="sm" aria-label={`Rol de ${usuario.nombre}`} value={usuario.rol}
+                  disabled={ocupado || usuario.id === sesion?.id}
+                  onChange={(e) => cambiarRol(usuario, e.target.value)}>
+                  <option value="CLIENTE">Cliente</option>
+                  <option value="VENDEDOR">Vendedor</option>
+                  <option value="ADMIN">Administrador</option>
+                </Form.Select>
+              </td>
               <td>{usuario.activo ? 'Activo' : 'Inactivo'}</td>
               <td>
                 <Button size="sm" disabled={ocupado}
