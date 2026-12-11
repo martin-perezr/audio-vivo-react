@@ -29,3 +29,9 @@
   color: #666666;
   margin: 0;
 }
+
+.precio-anterior {
+  font-size: 0.9rem;
+  color: #666666;
+  text-decoration: line-through;
+}
