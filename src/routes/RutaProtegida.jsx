@@ -4,8 +4,8 @@ import { revalidarSesion } from '../services/usuarioService'
 
 
 // rol: un rol exigido ('admin'); roles: varios permitidos (['admin', 'vendedor']).
-export function RutaProtegida({ rol, roles }) {
-  const permitidos = roles ?? (rol ? [rol] : null)
+export function RutaProtegida(props) {
+  const permitidos = props.roles ?? (props.rol ? [props.rol] : null)
   const location = useLocation()
   // undefined = todavía se está confirmando la sesión con el backend.
   const [sesion, setSesion] = useState(undefined)

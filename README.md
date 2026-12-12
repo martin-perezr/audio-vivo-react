@@ -150,8 +150,8 @@ Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request.
 
 ## Material complementario
 
-Carpeta de Drive con los documentos de la Evaluación Parcial 2 (ERS versión 2 e informe de pruebas y cobertura):
-https://drive.google.com/drive/folders/1_-dlkS4pMDy27in66swgM5de4C8gpkc1?usp=drive_link
+Carpeta de Drive con los documentos y archivos del examen:
+https://drive.google.com/drive/folders/1nXbz9vEnYQ1kxtGfwXyKLpYgmI8Nlo1s?usp=sharing
 
 ## Repositorio del backend
 
