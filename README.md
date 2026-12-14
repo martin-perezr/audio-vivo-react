@@ -177,7 +177,8 @@ Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request.
 
 ## Documentación y video grupal
 
-- **Documentación del proyecto y video grupal:** [carpeta de Google Drive](https://drive.google.com/drive/folders/1nXbz9vEnYQ1kxtGfwXyKLpYgmI8Nlo1s?usp=sharing)
+- **Documentación del proyecto:** [carpeta de Google Drive](https://drive.google.com/drive/folders/1nXbz9vEnYQ1kxtGfwXyKLpYgmI8Nlo1s?usp=sharing)
+- **Video grupal:** [Video grupal](https://drive.google.com/file/d/1uPqYz0mn2_UpmmmrFm8xrRWF9bikPV7t/view?usp=sharing)
 
 ## Repositorio del backend
 
