@@ -1,4 +1,6 @@
 # Sonido Vivo · audio-vivo-team
+> [!NOTE]
+> La documentación, el video grupal y el backend se encuentran al final del README.
 
 Tienda online de instrumentos y equipos musicales de **Sonido Vivo** (Viña del Mar, Región de Valparaíso), hecha en React para **DSY1104 Desarrollo Fullstack II** (Duoc UC, 2026). Caso: Forma B.
 
@@ -173,9 +175,9 @@ src/
 
 Cada integrante trabaja en su propia rama y la une a `main` con un Pull Request. Antes de abrir un PR se corren `npm run test:run` y `npm run build`.
 
-## Material complementario
+## Documentación y video grupal
 
-- **Documentación del proyecto:** [carpeta de Google Drive](https://drive.google.com/drive/folders/1nXbz9vEnYQ1kxtGfwXyKLpYgmI8Nlo1s?usp=sharing)
+- **Documentación del proyecto y video grupal:** [carpeta de Google Drive](https://drive.google.com/drive/folders/1nXbz9vEnYQ1kxtGfwXyKLpYgmI8Nlo1s?usp=sharing)
 
 ## Repositorio del backend
 
